@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BigQuery Release Insights</title>
+    <!-- Meta tags for SEO -->
+    <meta name="description" content="Explore and share the latest Google Cloud BigQuery release notes. Customize updates and tweet about new features, improvements, and issues easily.">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Background decorative blobs -->
+        <div class="blob blob-1"></div>
+        <div class="blob blob-2"></div>
+        
+        <!-- Header -->
+        <header class="app-header">
+            <div class="header-content">
+                <div class="logo-area">
+                    <div class="logo-icon">
+                        <i data-lucide="database"></i>
+                    </div>
+                    <div>
+                        <h1>BigQuery Release Insights</h1>
+                        <p class="subtitle">Stay updated with Google Cloud's data warehouse evolution</p>
+                    </div>
+                </div>
+                
+                <div class="header-actions">
+                    <div class="sync-status" id="syncStatus">
+                        <span class="status-indicator"></span>
+                        <span class="status-text">Checking...</span>
+                    </div>
+                    <button class="btn btn-primary btn-refresh" id="btnRefresh" title="Refresh Release Notes">
+                        <i data-lucide="rotate-cw" class="icon-spin-target"></i>
+                        <span>Refresh</span>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Workspace -->
+        <main class="app-main">
+            <!-- Filter & Search Bar -->
+            <section class="controls-section">
+                <div class="search-box">
+                    <i data-lucide="search"></i>
+                    <input type="text" id="txtSearch" placeholder="Search release notes by keyword...">
+                </div>
+                <div class="filter-group">
+                    <button class="filter-btn active" data-type="all">All Updates</button>
+                    <button class="filter-btn" data-type="feature">
+                        <span class="indicator indicator-feature"></span> Features
+                    </button>
+                    <button class="filter-btn" data-type="change">
+                        <span class="indicator indicator-change"></span> Changes
+                    </button>
+                    <button class="filter-btn" data-type="issue">
+                        <span class="indicator indicator-issue"></span> Issues
+                    </button>
+                    <button class="filter-btn" data-type="deprecation">
+                        <span class="indicator indicator-deprecation"></span> Deprecations
+                    </button>
+                </div>
+            </section>
+
+            <div class="workspace-grid">
+                <!-- Release Notes Feed -->
+                <section class="feed-column">
+                    <div id="loadingState" class="loading-state-container">
+                        <div class="loading-header-info">
+                            <div class="spinner"></div>
+                            <p>Syncing latest BigQuery release notes...</p>
+                        </div>
+                        <div class="skeleton-feed">
+                            <div class="skeleton-card"></div>
+                            <div class="skeleton-card"></div>
+                            <div class="skeleton-card"></div>
+                        </div>
+                    </div>
+
+                    
+                    <div id="errorState" class="error-state hidden">
+                        <i data-lucide="alert-triangle"></i>
+                        <h3>Failed to load release notes</h3>
+                        <p id="errorMessage"></p>
+                        <button class="btn btn-secondary btn-retry" id="btnRetry">
+                            <i data-lucide="rotate-cw"></i> Try Again
+                        </button>
+                    </div>
+
+                    <div id="emptyState" class="empty-state hidden">
+                        <i data-lucide="inbox"></i>
+                        <h3>No release notes match your criteria</h3>
+                        <p>Try clearing your search text or choosing another filter category.</p>
+                    </div>
+
+                    <div id="feedContent" class="feed-content">
+                        <!-- Populated dynamically -->
+                    </div>
+                </section>
+
+                <!-- Tweet Composer Panel -->
+                <aside class="composer-column">
+                    <div class="composer-card">
+                        <div class="composer-header">
+                            <div class="composer-title-group">
+                                <i data-lucide="twitter" class="twitter-icon"></i>
+                                <h2>Tweet Composer</h2>
+                            </div>
+                            <span class="selection-badge" id="selectionCount">0 selected</span>
+                        </div>
+                        
+                        <div class="composer-body">
+                            <div class="composer-section-label">Selected Updates</div>
+                            <div id="selectedItemsPreview" class="selected-items-preview">
+                                <div class="empty-composer-msg">
+                                    <i data-lucide="plus-circle"></i>
+                                    <p>Click updates in the feed to build your tweet draft.</p>
+                                </div>
+                            </div>
+                            
+                            <div class="draft-area">
+                                <div class="composer-section-label-row">
+                                    <label for="tweetText">Generated Tweet</label>
+                                    <button id="btnClearSelection" class="btn-text hidden">Clear All</button>
+                                </div>
+                                <textarea id="tweetText" rows="6" placeholder="Select updates to construct your tweet..."></textarea>
+                                
+                                <div class="draft-footer">
+                                    <div class="char-counter" id="charCounter">
+                                        <span id="charUsed">0</span>/<span id="charLimit">280</span>
+                                    </div>
+                                    <button id="btnShorten" class="btn btn-small btn-secondary" title="Shorten draft to fit character limit">
+                                        <i data-lucide="scissors"></i> Smart Shorten
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="composer-actions">
+                            <button id="btnCopyTweet" class="btn btn-secondary w-100">
+                                <i data-lucide="copy"></i> Copy Text
+                            </button>
+                            <button id="btnTweet" class="btn btn-primary w-100" disabled>
+                                <i data-lucide="external-link"></i> Tweet Draft
+                            </button>
+                        </div>
+                    </div>
+                </aside>
+            </div>
+        </main>
+        
+        <footer class="app-footer">
+            <div class="footer-content">
+                <p>&copy; 2026 BigQuery Release Insights. Data sourced in real-time from Google Cloud.</p>
+                <div class="footer-links">
+                    <a href="https://docs.cloud.google.com/feeds/bigquery-release-notes.xml" target="_blank" rel="noopener noreferrer">
+                        <i data-lucide="rss"></i> Original Feed
+                    </a>
+                </div>
+            </div>
+        </footer>
+    </div>
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
+
